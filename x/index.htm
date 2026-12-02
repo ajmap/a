@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#111111">
+  <title>Font Flip</title>
+  <style>
+    :root { color-scheme: dark; --bg:#111; --fg:#f7f7f7; --muted:#999; --line:#333; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:100%; min-height:100%; background:var(--bg); color:var(--fg); font-family:Arial,sans-serif; }
+    body { min-height:100svh; overflow:hidden; }
+    button,input { font:inherit; }
+    button { color:inherit; }
+    .screen { min-height:100svh; display:flex; flex-direction:column; padding:env(safe-area-inset-top) 18px env(safe-area-inset-bottom); }
+    #startScreen { align-items:center; justify-content:center; }
+    #startButton { border:0; background:transparent; color:var(--fg); font-size:clamp(42px,12vw,76px); letter-spacing:.12em; font-weight:800; padding:28px; cursor:pointer; }
+    #viewer { display:none; }
+    .topbar { height:54px; flex:none; display:flex; align-items:center; justify-content:space-between; color:var(--muted); font-size:13px; gap:12px; }
+    .topbar button,.bottom button { background:transparent; border:1px solid var(--line); border-radius:999px; padding:9px 14px; cursor:pointer; }
+    #fontName { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; text-align:center; color:var(--fg); }
+    #words { flex:1; min-height:0; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; place-items:center; gap:8px; padding:8px 0 18px; touch-action:pan-y; }
+    .word { font-size:clamp(34px,10vw,76px); line-height:1; text-align:center; font-weight:400; overflow-wrap:anywhere; }
+    .bottom { flex:none; display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0 max(14px,env(safe-area-inset-bottom)); }
+    .bottom button { min-width:82px; }
+    #counter { color:var(--muted); font-size:12px; text-align:center; flex:1; }
+    #settings { display:none; position:fixed; inset:0; z-index:5; background:rgba(0,0,0,.72); padding:18px; align-items:center; justify-content:center; }
+    .panel { width:min(100%,440px); background:#202020; border:1px solid #444; border-radius:18px; padding:20px; box-shadow:0 12px 50px #0008; }
+    .panel h2 { margin:0 0 10px; font-size:21px; }
+    .panel p { color:#bbb; font-size:13px; line-height:1.5; }
+    .panel input { width:100%; background:#111; border:1px solid #555; color:white; border-radius:9px; padding:12px; }
+    .panel .actions { display:flex; gap:10px; margin-top:14px; }
+    .panel button { flex:1; border:1px solid #555; border-radius:9px; padding:11px; background:#333; }
+    #status { color:#aaa; min-height:20px; font-size:12px; margin-top:10px; }
+    .hint { color:#777; font-size:11px; text-align:center; padding-bottom:8px; }
+  </style>
+</head>
+<body>
+  <main id="startScreen" class="screen">
+    <button id="startButton" aria-label="Start font preview">START</button>
+  </main>
+
+  <main id="viewer" class="screen">
+    <header class="topbar">
+      <button id="backToStart" aria-label="Back to start">←</button>
+      <div id="fontName">Loading fonts…</div>
+      <button id="openSettings" aria-label="Font settings">⚙</button>
+    </header>
+    <section id="words" aria-label="Font preview; tap to see the next font">
+      <div class="word">Liefde</div><div class="word">Kracht</div>
+      <div class="word">Vreugde</div><div class="word">Succes</div>
+    </section>
+    <div class="hint">Tap anywhere or swipe to browse fonts</div>
+    <footer class="bottom">
+      <button id="previous">← Prev</button>
+      <div id="counter">—</div>
+      <button id="next">Next →</button>
+    </footer>
+  </main>
+
+  <div id="settings" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+    <div class="panel">
+      <h2 id="settingsTitle">Google Fonts catalogue</h2>
+      <p>To browse the complete, current Google Fonts library, paste a Google Fonts Developer API key below. The key stays in this browser on your phone. Without a key, the app uses a built-in sample list.</p>
+      <input id="apiKey" type="password" placeholder="Google Fonts API key" autocomplete="off">
+      <div class="actions">
+        <button id="cancelSettings">Cancel</button>
+        <button id="loadFonts">Load all fonts</button>
+      </div>
+      <div id="status"></div>
+      <p>Get a key in the Google Cloud Console by enabling the <b>Google Fonts Developer API</b>.</p>
+    </div>
+  </div>
+
+  <script>
+    const sampleFonts = [
+      "ABeeZee","Abril Fatface","Alegreya","Archivo","Barlow","Bebas Neue","Bitter",
+      "Cabin","Caveat","Cormorant Garamond","DM Sans","Dancing Script","Dosis",
+      "Fira Sans","Fraunces","Hind","Inconsolata","Josefin Sans","Lato","Libre Baskerville",
+      "Lobster","Manrope","Merriweather","Montserrat","Nunito","Open Sans","Oswald",
+      "Playfair Display","Poppins","PT Sans","Raleway","Roboto","Roboto Slab","Rubik",
+      "Source Sans 3","Space Grotesk","Ubuntu","Work Sans"
+    ];
+
+    let fonts = [...sampleFonts].sort((a,b) => a.localeCompare(b));
+    let index = 0;
+    let touchStartX = 0;
+    const $ = id => document.getElementById(id);
+    const viewer = $("viewer"), startScreen = $("startScreen");
+    const fontName = $("fontName"), counter = $("counter");
+    const words = [...document.querySelectorAll(".word")];
+
+    function loadFont(name) {
+      const id = "google-font-preview";
+      let link = document.getElementById(id);
+      if (!link) {
+        link = document.createElement("link");
+        link.id = id; link.rel = "stylesheet";
+        document.head.appendChild(link);
+      }
+      link.href = "https://fonts.googleapis.com/css2?family=" +
+        encodeURIComponent(name).replace(/%20/g, "+") + "&display=swap";
+      words.forEach(el => el.style.fontFamily = '"' + name.replace(/["\\]/g, "") + '", sans-serif');
+      fontName.textContent = name;
+      counter.textContent = (index + 1).toLocaleString() + " / " + fonts.length.toLocaleString();
+    }
+
+    function showFont() {
+      if (!fonts.length) return;
+      index = (index + fonts.length) % fonts.length;
+      loadFont(fonts[index]);
+    }
+    function next() { index = (index + 1) % fonts.length; showFont(); }
+    function previous() { index = (index - 1 + fonts.length) % fonts.length; showFont(); }
+
+    $("startButton").addEventListener("click", () => {
+                if (!document.fullscreenElement) {
+          document.documentElement.requestFullscreen();
+        } else if (document.exitFullscreen) {
+          document.exitFullscreen();
+        }
+      startScreen.style.display = "none"; viewer.style.display = "flex"; showFont();
+    });
+    $("next").addEventListener("click", next);
+    $("previous").addEventListener("click", previous);
+    $("words").addEventListener("click", next);
+    $("backToStart").addEventListener("click", () => {
+      viewer.style.display = "none"; startScreen.style.display = "flex";
+    });
+    $("words").addEventListener("touchstart", e => { touchStartX = e.changedTouches[0].screenX; }, {passive:true});
+    $("words").addEventListener("touchend", e => {
+      const delta = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(delta) > 45) delta < 0 ? next() : previous();
+    }, {passive:true});
+
+    $("openSettings").addEventListener("click", () => {
+      $("apiKey").value = localStorage.getItem("googleFontsApiKey") || "";
+      $("settings").style.display = "flex"; $("status").textContent = "";
+    });
+    $("cancelSettings").addEventListener("click", () => $("settings").style.display = "none");
+
+    $("loadFonts").addEventListener("click", async () => {
+      const key = $("apiKey").value.trim();
+      if (!key) { $("status").textContent = "Please enter an API key."; return; }
+      $("status").textContent = "Fetching the Google Fonts catalogue…";
+      $("loadFonts").disabled = true;
+      try {
+        const response = await fetch("https://www.googleapis.com/webfonts/v1/webfonts?sort=alpha&key=" + encodeURIComponent(key));
+        if (!response.ok) throw new Error(response.status === 403 ? "The key was rejected or the API is not enabled." : "Request failed (" + response.status + ").");
+        const data = await response.json();
+        if (!Array.isArray(data.items) || !data.items.length) throw new Error("No font families were returned.");
+        fonts = data.items.map(item => item.family).sort((a,b) => a.localeCompare(b));
+        localStorage.setItem("googleFontsApiKey", key);
+        index = 0; showFont();
+        $("status").textContent = "Loaded " + fonts.length.toLocaleString() + " font families.";
+        setTimeout(() => $("settings").style.display = "none", 900);
+      } catch (error) {
+        $("status").textContent = error.message + " Check the key and API settings, then try again.";
+      } finally { $("loadFonts").disabled = false; }
+    });
+  </script>
+</body>
+</html>
