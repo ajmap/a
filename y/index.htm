@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fullscreen Color Cycler</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Load Inter Font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            user-select: none;
+            -webkit-user-select: none;
+            /* Instant color change for pure solid frames; change to 'background-color 0.4s ease' if a soft fade is preferred */
+            transition: none;
+        }
+
+        /* Hide the cursor completely while the color cycler is running */
+        .running {
+            cursor: none !important;
+        }
+
+        /* Subtle hover and active states for the START button */
+        #start-btn {
+            letter-spacing: 0.18em;
+            transition: transform 0.2s ease, opacity 0.2s ease;
+        }
+
+        #start-btn:hover {
+            transform: scale(1.06);
+            opacity: 0.85;
+        }
+
+        #start-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body class="w-screen h-screen flex items-center justify-center bg-black text-white">
+
+    <!-- Initial State: Only the word START centered on a completely black screen -->
+    <button
+        id="start-btn"
+        type="button"
+        aria-label="Start Fullscreen Color Cycler"
+        class="text-white font-black uppercase text-5xl sm:text-6xl md:text-7xl px-8 py-6 rounded-xl bg-transparent border-none outline-none focus:outline-none cursor-pointer"
+    >
+        START
+    </button>
+
+    <script>
+        (function () {
+            // Complete list of all 148 standard HTML/CSS named colors
+            const HTML_COLORS = [
+                "AliceBlue", "AntiqueWhite", "Aqua", "Aquamarine", "Azure",
+                "Beige", "Bisque", "Black", "BlanchedAlmond", "Blue",
+                "BlueViolet", "Brown", "BurlyWood", "CadetBlue", "Chartreuse",
+                "Chocolate", "Coral", "CornflowerBlue", "Cornsilk", "Crimson",
+                "Cyan", "DarkBlue", "DarkCyan", "DarkGoldenRod", "DarkGray",
+                "DarkGrey", "DarkGreen", "DarkKhaki", "DarkMagenta", "DarkOliveGreen",
+                "DarkOrange", "DarkOrchid", "DarkRed", "DarkSalmon", "DarkSeaGreen",
+                "DarkSlateBlue", "DarkSlateGray", "DarkSlateGrey", "DarkTurquoise", "DarkViolet",
+                "DeepPink", "DeepSkyBlue", "DimGray", "DimGrey", "DodgerBlue",
+                "FireBrick", "FloralWhite", "ForestGreen", "Fuchsia", "Gainsboro",
+                "GhostWhite", "Gold", "GoldenRod", "Gray", "Grey",
+                "Green", "GreenYellow", "HoneyDew", "HotPink", "IndianRed",
+                "Indigo", "Ivory", "Khaki", "Lavender", "LavenderBlush",
+                "LawnGreen", "LemonChiffon", "LightBlue", "LightCoral", "LightCyan",
+                "LightGoldenRodYellow", "LightGray", "LightGrey", "LightGreen", "LightPink",
+                "LightSalmon", "LightSeaGreen", "LightSkyBlue", "LightSlateGray", "LightSlateGrey",
+                "LightSteelBlue", "LightYellow", "Lime", "LimeGreen", "Linen",
+                "Magenta", "Maroon", "MediumAquaMarine", "MediumBlue", "MediumOrchid",
+                "MediumPurple", "MediumSeaGreen", "MediumSlateBlue", "MediumSpringGreen", "MediumTurquoise",
+                "MediumVioletRed", "MidnightBlue", "MintCream", "MistyRose", "Moccasin",
+                "NavajoWhite", "Navy", "OldLace", "Olive", "OliveDrab",
+                "Orange", "OrangeRed", "Orchid", "PaleGoldenRod", "PaleGreen",
+                "PaleTurquoise", "PaleVioletRed", "PapayaWhip", "PeachPuff", "Peru",
+                "Pink", "Plum", "PowderBlue", "Purple", "RebeccaPurple",
+                "Red", "RosyBrown", "RoyalBlue", "SaddleBrown", "Salmon",
+                "SandyBrown", "SeaGreen", "SeaShell", "Sienna", "Silver",
+                "SkyBlue", "SlateBlue", "SlateGray", "SlateGrey", "Snow",
+                "SpringGreen", "SteelBlue", "Tan", "Teal", "Thistle",
+                "Tomato", "Turquoise", "Violet", "Wheat", "White",
+                "WhiteSmoke", "Yellow", "YellowGreen"
+            ];
+
+            const INTERVAL_MS = 18000; // 18 seconds
+            const startBtn = document.getElementById('start-btn');
+            const body = document.body;
+
+            let colorTimer = null;
+            let lastColorIndex = -1;
+            let isRunning = false;
+
+            /**
+             * Picks a random color from HTML_COLORS, avoiding repeating
+             * the exact same color back-to-back.
+             */
+            function applyRandomColor() {
+                let nextIndex;
+                do {
+                    nextIndex = Math.floor(Math.random() * HTML_COLORS.length);
+                } while (nextIndex === lastColorIndex && HTML_COLORS.length > 1);
+
+                lastColorIndex = nextIndex;
+                body.style.backgroundColor = HTML_COLORS[nextIndex];
+            }
+
+            /**
+             * Requests browser fullscreen mode with vendor-prefixed fallbacks.
+             * Gracefully ignores errors if fullscreen is blocked by the browser/iframe.
+             */
+            function requestFullscreenSafe() {
+                const elem = document.documentElement;
+                try {
+                    if (elem.requestFullscreen) {
+                        const promise = elem.requestFullscreen();
+                        if (promise && typeof promise.catch === 'function') {
+                            promise.catch(() => {
+                                // Fullscreen blocked or unavailable; continue running smoothly
+                            });
+                        }
+                    } else if (elem.webkitRequestFullscreen) {
+                        elem.webkitRequestFullscreen();
+                    } else if (elem.mozRequestFullScreen) {
+                        elem.mozRequestFullScreen();
+                    } else if (elem.msRequestFullscreen) {
+                        elem.msRequestFullscreen();
+                    }
+                } catch (err) {
+                    // Fail gracefully without interrupting the app
+                }
+            }
+
+            /**
+             * Checks whether the document is currently in fullscreen mode.
+             */
+            function isFullscreenActive() {
+                return Boolean(
+                    document.fullscreenElement ||
+                    document.webkitFullscreenElement ||
+                    document.mozFullScreenElement ||
+                    document.msFullscreenElement
+                );
+            }
+
+            /**
+             * Starts the color cycler: hides UI/cursor, picks an initial color,
+             * and starts the 18-second interval.
+             */
+            function startCycler() {
+                if (isRunning) return;
+                isRunning = true;
+
+                requestFullscreenSafe();
+
+                // Hide the START button and cursor completely
+                startBtn.style.display = 'none';
+                body.classList.add('running');
+
+                // Immediately show a random color
+                applyRandomColor();
+
+                // Change color every 18 seconds
+                colorTimer = setInterval(applyRandomColor, INTERVAL_MS);
+            }
+
+            /**
+             * Stops the color cycler and restores the initial black screen with "START".
+             */
+            function stopCycler() {
+                if (!isRunning) return;
+                isRunning = false;
+
+                if (colorTimer !== null) {
+                    clearInterval(colorTimer);
+                    colorTimer = null;
+                }
+
+                lastColorIndex = -1;
+                body.classList.remove('running');
+                body.style.backgroundColor = '#000000';
+                startBtn.style.display = 'block';
+            }
+
+            /**
+             * Handles exiting fullscreen (e.g., pressing Escape) by returning to the initial state.
+             */
+            function handleFullscreenChange() {
+                if (!isFullscreenActive() && isRunning) {
+                    stopCycler();
+                }
+            }
+
+            // Start button click handler
+            startBtn.addEventListener('click', startCycler);
+
+            // Listen for fullscreen changes across browsers
+            document.addEventListener('fullscreenchange', handleFullscreenChange);
+            document.addEventListener('webkitfullscreenchange', handleFullscreenChange);
+            document.addEventListener('mozfullscreenchange', handleFullscreenChange);
+            document.addEventListener('MSFullscreenChange', handleFullscreenChange);
+
+            // Fallback: pressing Escape stops the cycler even if fullscreen was blocked in an iframe
+            document.addEventListener('keydown', function (event) {
+                if (event.key === 'Escape' && isRunning) {
+                    stopCycler();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
