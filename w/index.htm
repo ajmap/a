@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        * { margin: 0}
+        #m { position: absolute;
+            color: white;
+            font-family: sans-serif;
+            top: 0;
+            display: none;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            transition: background-color 1.5s ease;
+            cursor: none }
+        #d { 
+            display: none;
+            margin: auto;
+            animation: pacit 6s infinite }
+
+@keyframes pacit {
+  0% {
+    opacity: 0;
+    font-size: 1px;  
+  }
+  12% {
+    opacity: 1;
+    font-size: 16px;  
+  }
+    29% {
+    opacity: 0;
+    font-size: 1px;    
+  }  
+    100% {
+    opacity: 0 }  
+  }
+                    #f {
+            width: 100vw;
+            height: 58vh;
+            padding-top: 42vh;
+            background-color: black;
+            font-size: 15vw;
+            color: white;
+            text-align: center;
+            font-family: Arial;
+        }
+    </style>
+</head>
+<body>
+
+
+
+    <div id='f'>START</div>
+    <main id='m'>
+    <div id='d'></div>
+    </main>    
+    <script>
+
+        arr = [ {'a':'IndianRed','b':'white','c':'Indian Red'},{'a':'LightCoral','b':'white','c':'Light Coral'},                {'a':'Salmon','b':'white','c':'Salmon'},{'a':'DarkSalmon','b':'white','c':'Dark Salmon'},{'a':'LightSalmon','b':'white','c':'Light Salmon'},{'a':'Crimson','b':'white','c':'Crimson'},{'a':'Red','b':'white','c':'Red'},{'a':'FireBrick','b':'white','c':'Fire Brick'},{'a':'DarkRed','b':'white','c':'Dark Red'},{'a':'Pink','b':'black','c':'Pink'},{'a':'LightPink','b':'black','c':'Light Pink'},{'a':'HotPink','b':'white','c':'Hot Pink'},{'a':'DeepPink','b':'white','c':'Deep Pink'},{'a':'MediumVioletRed','b':'white','c':'Medium Violet Red'},{'a':'PaleVioletRed','b':'white','c':'Pale Violet Red'},{'a':'LightSalmon','b':'white','c':'Light Salmon'},{'a':'Coral','b':'white','c':'Coral'},{'a':'Tomato','b':'white','c':'Tomato'},{'a':'OrangeRed','b':'white','c':'Orange Red'},{'a':'DarkOrange','b':'white','c':'Dark Orange'},{'a':'Orange','b':'white','c':'Orange'},{'a':'PaleGoldenrod','b':'black','c':'Pale Goldenrod'},{'a':'Khaki','b':'black','c':'Khaki'},{'a':'DarkKhaki','b':'white','c':'Dark Khaki'},{'a':'Lavender','b':'black','c':'Lavender'},{'a':'Thistle','b':'white','c':'Thistle'},{'a':'Orchid','b':'white','c':'Orchid'},{'a':'Fuchsia','b':'white','c':'Fuchsia'},{'a':'MediumPurple','b':'white','c':'Medium Purple'},{'a':'RebeccaPurple','b':'white','c':'Rebecca Purple'},{'a':'DarkOrchid','b':'white','c':'Dark Orchid'},{'a':'DarkMagenta','b':'white','c':'Dark Magenta'},{'a':'Purple','b':'white','c':'Purple'},{'a':'Indigo','b':'white','c':'Indigo'},{'a':'SlateBlue','b':'white','c':'Slate Blue'},{'a':'DarkSlateBlue','b':'white','c':'Dark Slate Blue'},{'a':'MediumSlateBlue','b':'white','c':'Medium Slate Blue'},{'a':'GreenYellow','b':'black','c':'Green Yellow'},{'a':'Chartreuse','b':'black','c':'Chartreuse'},{'a':'LawnGreen','b':'black','c':'Lawn Green'},{'a':'Lime','b':'black','c':'Lime'},{'a':'LightGreen','b':'white','c':'Light Green'},{'a':'MediumSpringGreen','b':'white','c':'Medium Spring Green'},{'a':'SpringGreen','b':'black','c':'Spring Green'},{'a':'MediumSeaGreen','b':'white','c':'Medium Sea Green'},{'a':'Green','b':'white','c':'Green'},{'a':'DarkGreen','b':'white','c':'Dark Green'},{'a':'YellowGreen','b':'white','c':'Yellow Green'},{'a':'OliveDrab','b':'white','c':'Olive Drab'},{'a':'DarkOliveGreen','b':'white','c':'Dark Olive Green'},{'a':'MediumAquamarine','b':'white','c':'Medium Aquamarine'},{'a':'DarkSeaGreen','b':'white','c':'Dark Sea Green'},{'a':'LightSeaGreen','b':'white','c':'Light Sea Green'},{'a':'DarkCyan','b':'white','c':'Dark Cyan'},{'a':'Teal','b':'white','c':'Teal'},{'a':'Aqua','b':'black','c':'Aqua'},{'a':'Cyan','b':'black','c':'Cyan'},{'a':'LightCyan','b':'black','c':'Light Cyan'},{'a':'PaleTurquoise','b':'black','c':'Pale Turquoise'},{'a':'Aquamarine','b':'black','c':'Aquamarine'},{'a':'Turquoise','b':'black','c':'Turquoise'},{'a':'CadetBlue','b':'white','c':'Cadet Blue'},{'a':'SteelBlue','b':'white','c':'Steel Blue'},{'a':'LightSteelBlue','b':'black','c':'Light Steel Blue'},{'a':'PowderBlue','b':'black','c':'Powder Blue'},{'a':'LightBlue','b':'black','c':'Light Blue'},{'a':'LightSkyBlue','b':'black','c':'Light Sky Blue'},{'a':'DeepSkyBlue','b':'black','c':'Deep Sky Blue'},{'a':'DodgerBlue','b':'white','c':'Dodger Blue'},{'a':'CornFlowerBlue','b':'white','c':'Cornflower Blue'},{'a':'RoyalBlue','b':'white','c':'Royal Blue'},{'a':'Blue','b':'white','c':'Blue'},{'a':'MediumBlue','b':'white','c':'Medium Blue'},{'a':'DarkBlue','b':'white','c':'Dark Blue'},{'a':'Navy','b':'white','c':'Navy'},{'a':'MidnightBlue','b':'white','c':'Midnight Blue'},{'a':'Cornsilk','b':'black','c':'Cornsilk'},{'a':'BlanchedAlmond','b':'black','c':'Blanched Almond'},{'a':'Bisque','b':'black','c':'Bisque'},{'a':'NavajoWhite','b':'black','c':'Navajo White'},{'a':'Wheat','b':'black','c':'Wheat'},{'a':'BurlyWood','b':'white','c':'Burly Wood'},{'a':'Tan','b':'white','c':'Tan'},{'a':'RosyBrown','b':'white','c':'Rosy Brown'},{'a':'SandyBrown','b':'black','c':'Sandy Brown'},{'a':'Goldenrod','b':'white','c':'Goldenrod'},{'a':'DarkGoldenrod','b':'white','c':'Dark Goldenrod'},{'a':'Peru','b':'white','c':'Peru'},{'a':'Chocolate','b':'white','c':'Chocolate'},{'a':'SaddleBrown','b':'white','c':'Saddle Brown'},{'a':'Sienna','b':'white','c':'Sienna'}
+             
+              ]
+        
+        main = document.getElementById('m')
+        div = document.getElementById('d')
+      
+        let f = document.getElementById("f");
+            f.addEventListener("click", () => {
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen();
+                } else if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            f.style.display = "none";
+                div.style.display = "block";
+            main.style.display = "flex";
+            });
+        
+
+   
+        l = Math.floor(Math.random() * arr.length); 
+        main.style.backgroundColor = arr[l].a
+        main.style.color = arr[l].b
+        div.innerText = arr[l].c
+
+
+        setInterval(function() {    r = Math.floor(Math.random() * arr.length); 
+                                    main.style.backgroundColor = arr[r].a;                   
+                                    div.innerText = arr[r].c; 
+                                    console.log(arr[r].a);
+                                    console.log(arr[r].c);
+                                 
+                                    main.style.color = arr[r].b}, 21000)
+
+
+
+        
+
+
+        
+    </script>
+</body>    
+</html>
+
